@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="bn"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Trader Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+<script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+<style>body{font-family:Inter,system-ui;background:#0b1220;color:#e5e7eb;margin:0}header{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid #1f2937}header i{color:#22c55e}.pill{background:#111827;padding:6px 10px;border:1px solid #1f2937;border-radius:999px;font-size:12px}.wrap{max-width:1000px;margin:20px auto;padding:0 16px}.card{background:#0f172a;border:1px solid #1f2937;border-radius:16px;padding:16px;margin-bottom:12px}</style>
+</head><body>
+<header><i class="fa-solid fa-chart-line"></i><b>Realtime Candle Trader</b><span class="pill" id="pill-symbol">—</span><span class="pill" id="pill-interval">—</span><span class="pill" id="pill-status">Connecting…</span><a class="pill" href="/apidocs"><i class="fa-solid fa-book"></i>&nbsp;API Docs</a></header>
+<div class="wrap">
+  <div class="card"><div>USDT Balance: <b id="bal">—</b></div></div>
+  <div class="card"><div>Last Candle: <span id="kline">—</span> <span id="dir" class="pill">—</span></div></div>
+  <div class="card"><div>Trade Events:</div><div id="ev"></div></div>
+</div>
+<script>
+const s=io();const ps=document.getElementById('pill-status'),pb=document.getElementById('bal'),pk=document.getElementById('kline'),pd=document.getElementById('dir'),psym=document.getElementById('pill-symbol'),pint=document.getElementById('pill-interval'),pev=document.getElementById('ev');
+s.on('connect',()=>ps.textContent='Connected');s.on('disconnect',()=>ps.textContent='Disconnected');
+s.on('kline',m=>{const o=parseFloat(m.open),c=parseFloat(m.close);pk.textContent=`o:${o} | c:${c}`;const g=c>o;pd.textContent=g?'GREEN→LONG':'RED→SHORT';pd.className='pill';psym.textContent=m.s||'—';});
+s.on('balance',b=>{pb.textContent=(b&&b.balance)?`${parseFloat(b.balance).toFixed(2)} ${b.asset}`:'—';});
+s.on('trade_event',e=>{const pre=document.createElement('pre');pre.textContent=JSON.stringify(e,null,2);pev.prepend(pre)});
+fetch('/api/status').then(r=>r.json()).then(j=>{pint.textContent=j.interval||'—';});
+</script>
+</body></html>
